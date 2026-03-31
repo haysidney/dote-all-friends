@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Dalamud.Game.Command;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.Gui.ContextMenu;
@@ -11,7 +14,7 @@ using DoteAllFriends.Windows;
 
 namespace DoteAllFriends;
 
-public sealed unsafe class Plugin : IDalamudPlugin
+public sealed class Plugin : IDalamudPlugin
 {
     [PluginService] internal static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
     [PluginService] internal static ICommandManager CommandManager { get; private set; } = null!;
@@ -19,6 +22,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
     [PluginService] internal static IObjectTable ObjectTable { get; private set; } = null!;
     [PluginService] internal static ITargetManager TargetManager { get; private set; } = null!;
     [PluginService] internal static IContextMenu ContextMenu { get; private set; } = null!;
+    [PluginService] internal static IFramework Framework { get; private set; } = null!;
 
     private const string CommandName = "/doteall";
 
@@ -31,7 +35,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
     {
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
-        MainWindow = new MainWindow(SendCommand, TargetNolla, Configuration);
+        MainWindow = new MainWindow(StartDoteAll, TargetNolla, Configuration);
         WindowSystem.AddWindow(MainWindow);
 
         CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
@@ -79,7 +83,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
         });
     }
 
-    public void SendCommand(string command)
+    public unsafe void SendCommand(string command)
     {
         var uiModule = UIModule.Instance();
         if (uiModule == null) return;
@@ -100,6 +104,38 @@ public sealed unsafe class Plugin : IDalamudPlugin
                 TargetManager.Target = player;
                 return;
             }
+        }
+    }
+
+    private bool TargetPlayer(DotePlayer dotePlayer)
+    {
+        foreach (var obj in ObjectTable.PlayerObjects)
+        {
+            if (obj is IPlayerCharacter player &&
+                player.Name.TextValue == dotePlayer.Name &&
+                player.HomeWorld.Value.Name.ToString() == dotePlayer.World)
+            {
+                TargetManager.Target = player;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void StartDoteAll()
+    {
+        _ = Task.Run(() => DoteAllAsync(Configuration.DotePlayers.ToList()));
+    }
+
+    private async Task DoteAllAsync(List<DotePlayer> players)
+    {
+        foreach (var dotePlayer in players)
+        {
+            var found = await Framework.RunOnFrameworkThread(() => TargetPlayer(dotePlayer));
+            if (!found) continue;
+            await Task.Delay(500);
+            await Framework.RunOnFrameworkThread(() => SendCommand("/dote"));
+            await Task.Delay(5000);
         }
     }
 

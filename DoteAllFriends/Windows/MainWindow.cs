@@ -7,14 +7,14 @@ namespace DoteAllFriends.Windows;
 
 public class MainWindow : Window, IDisposable
 {
-    private readonly Action<string> sendCommand;
+    private readonly Action startDoteAll;
     private readonly Action targetNolla;
     private readonly Configuration configuration;
 
-    public MainWindow(Action<string> sendCommand, Action targetNolla, Configuration configuration)
+    public MainWindow(Action startDoteAll, Action targetNolla, Configuration configuration)
         : base("Dote All Friends##DoteAllFriendsMain")
     {
-        this.sendCommand = sendCommand;
+        this.startDoteAll = startDoteAll;
         this.targetNolla = targetNolla;
         this.configuration = configuration;
 
@@ -32,7 +32,7 @@ public class MainWindow : Window, IDisposable
         ImGui.Text("Dote All Friends");
 
         if (ImGui.Button("Dote"))
-            sendCommand("/dote");
+            startDoteAll();
 
         if (ImGui.Button("Target Nolla"))
             targetNolla();
