@@ -25,7 +25,7 @@ public class MainWindow : Window, IDisposable
 
     public void Dispose() { }
 
-    public override void Draw()
+    public override unsafe void Draw()
     {
         ImGui.InputText("Name##newName"u8, ref newPlayerName, 64);
         ImGui.InputText("World##newWorld"u8, ref newPlayerWorld, 32);
@@ -49,6 +49,7 @@ public class MainWindow : Window, IDisposable
         ImGui.Text("Dote List:");
 
         var buttonSize = new Vector2(ImGui.GetFrameHeight(), ImGui.GetFrameHeight());
+        Span<byte> dragIndexBytes = stackalloc byte[sizeof(int)];
 
         for (var i = 0; i < configuration.DotePlayers.Count; i++)
         {
@@ -92,7 +93,32 @@ public class MainWindow : Window, IDisposable
                 ImGui.Dummy(buttonSize);
 
             ImGui.SameLine();
-            ImGui.Text($"{player.Name} ({player.World})");
+            ImGui.Selectable($"{player.Name} ({player.World})##{i}");
+
+            if (ImGui.BeginDragDropSource())
+            {
+                BitConverter.TryWriteBytes(dragIndexBytes, i);
+                ImGui.SetDragDropPayload("DOTE_PLAYER"u8, (ReadOnlySpan<byte>)dragIndexBytes);
+                ImGui.Text($"{player.Name} ({player.World})");
+                ImGui.EndDragDropSource();
+            }
+
+            if (ImGui.BeginDragDropTarget())
+            {
+                var payload = ImGui.AcceptDragDropPayload("DOTE_PLAYER"u8);
+                if (!payload.IsNull && payload.Delivery)
+                {
+                    var srcIndex = BitConverter.ToInt32(new ReadOnlySpan<byte>((byte*)payload.Data, sizeof(int)));
+                    if (srcIndex != i)
+                    {
+                        var item = configuration.DotePlayers[srcIndex];
+                        configuration.DotePlayers.RemoveAt(srcIndex);
+                        configuration.DotePlayers.Insert(i, item);
+                        configuration.Save();
+                    }
+                }
+                ImGui.EndDragDropTarget();
+            }
         }
     }
 }
