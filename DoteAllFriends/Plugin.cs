@@ -164,17 +164,27 @@ public sealed class Plugin : IDalamudPlugin
             if (!found) continue;
             await Task.Delay(500);
             await Framework.RunOnFrameworkThread(() => SendCommand("/dote"));
-            await Task.Delay(500); // wait for animation to start
-            while (await Framework.RunOnFrameworkThread(IsLocalPlayerEmoting))
+
+            // Wait for the dote emote to start (up to 2s)
+            ushort doteEmoteId = 0;
+            for (var i = 0; i < 20 && doteEmoteId == 0; i++)
+            {
                 await Task.Delay(100);
+                doteEmoteId = await Framework.RunOnFrameworkThread(GetCurrentEmoteId);
+            }
+
+            // Wait for that specific emote to end, ignoring whatever comes after
+            if (doteEmoteId != 0)
+                while (await Framework.RunOnFrameworkThread(GetCurrentEmoteId) == doteEmoteId)
+                    await Task.Delay(100);
         }
     }
 
-    private unsafe bool IsLocalPlayerEmoting()
+    private unsafe ushort GetCurrentEmoteId()
     {
         var localPlayer = ObjectTable.LocalPlayer;
-        if (localPlayer == null) return false;
-        return ((Character*)localPlayer.Address)->EmoteController.EmoteId != 0;
+        if (localPlayer == null) return 0;
+        return ((Character*)localPlayer.Address)->EmoteController.EmoteId;
     }
 
     private void OnDoteAllCommand(string command, string args) => StartDoteAll();
