@@ -8,6 +8,7 @@ using Dalamud.IoC;
 using Dalamud.Plugin;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using DoteAllFriends.Windows;
@@ -131,8 +132,17 @@ public sealed class Plugin : IDalamudPlugin
             if (!found) continue;
             await Task.Delay(500);
             await Framework.RunOnFrameworkThread(() => SendCommand("/dote"));
-            await Task.Delay(5000);
+            await Task.Delay(500); // wait for animation to start
+            while (await Framework.RunOnFrameworkThread(IsLocalPlayerEmoting))
+                await Task.Delay(100);
         }
+    }
+
+    private unsafe bool IsLocalPlayerEmoting()
+    {
+        var localPlayer = ObjectTable.LocalPlayer;
+        if (localPlayer == null) return false;
+        return ((Character*)localPlayer.Address)->EmoteController.EmoteId != 0;
     }
 
     private void OnDoteAllCommand(string command, string args) => StartDoteAll();
