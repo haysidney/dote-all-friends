@@ -8,6 +8,8 @@ namespace DoteAllFriends.Windows;
 public class MainWindow : Window, IDisposable
 {
     private readonly Configuration configuration;
+    private string newPlayerName = string.Empty;
+    private string newPlayerWorld = string.Empty;
 
     public MainWindow(Configuration configuration)
         : base("Dote All Friends Config##DoteAllFriendsMain")
@@ -25,6 +27,25 @@ public class MainWindow : Window, IDisposable
 
     public override void Draw()
     {
+        ImGui.InputText("Name##newName"u8, ref newPlayerName, 64);
+        ImGui.InputText("World##newWorld"u8, ref newPlayerWorld, 32);
+
+        var canAdd = newPlayerName.Length > 0 && newPlayerWorld.Length > 0;
+        if (!canAdd) ImGui.BeginDisabled();
+        if (ImGui.Button("Add"))
+        {
+            var player = new DotePlayer(newPlayerName, newPlayerWorld);
+            if (!configuration.DotePlayers.Contains(player))
+            {
+                configuration.DotePlayers.Add(player);
+                configuration.Save();
+            }
+            newPlayerName = string.Empty;
+            newPlayerWorld = string.Empty;
+        }
+        if (!canAdd) ImGui.EndDisabled();
+
+        ImGui.Separator();
         ImGui.Text("Dote List:");
 
         var buttonSize = new Vector2(ImGui.GetFrameHeight(), ImGui.GetFrameHeight());
