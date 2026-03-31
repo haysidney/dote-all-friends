@@ -9,11 +9,14 @@ public class MainWindow : Window, IDisposable
 {
     private readonly Action<string> sendCommand;
     private readonly Action targetNolla;
+    private readonly Configuration configuration;
 
-    public MainWindow(Action<string> sendCommand, Action targetNolla) : base("Hello World##HelloWorldMain")
+    public MainWindow(Action<string> sendCommand, Action targetNolla, Configuration configuration)
+        : base("Hello World##HelloWorldMain")
     {
         this.sendCommand = sendCommand;
         this.targetNolla = targetNolla;
+        this.configuration = configuration;
 
         SizeConstraints = new WindowSizeConstraints
         {
@@ -29,13 +32,24 @@ public class MainWindow : Window, IDisposable
         ImGui.Text("Hello, World!");
 
         if (ImGui.Button("Dote"))
-        {
             sendCommand("/dote");
-        }
 
         if (ImGui.Button("Target Nolla"))
-        {
             targetNolla();
+
+        ImGui.Separator();
+        ImGui.Text("Dote List:");
+
+        for (var i = configuration.DotePlayers.Count - 1; i >= 0; i--)
+        {
+            var player = configuration.DotePlayers[i];
+            if (ImGui.Button($"X##{i}"))
+            {
+                configuration.DotePlayers.RemoveAt(i);
+                configuration.Save();
+            }
+            ImGui.SameLine();
+            ImGui.Text($"{player.Name} ({player.World})");
         }
     }
 }

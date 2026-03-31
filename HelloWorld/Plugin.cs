@@ -1,5 +1,6 @@
 using Dalamud.Game.Command;
 using Dalamud.Game.ClientState.Objects.SubKinds;
+using Dalamud.Game.Gui.ContextMenu;
 using Dalamud.IoC;
 using Dalamud.Plugin;
 using Dalamud.Interface.Windowing;
@@ -17,15 +18,20 @@ public sealed unsafe class Plugin : IDalamudPlugin
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
     [PluginService] internal static IObjectTable ObjectTable { get; private set; } = null!;
     [PluginService] internal static ITargetManager TargetManager { get; private set; } = null!;
+    [PluginService] internal static IContextMenu ContextMenu { get; private set; } = null!;
 
     private const string CommandName = "/helloworld";
+
+    public Configuration Configuration { get; init; }
 
     public readonly WindowSystem WindowSystem = new("HelloWorld");
     private MainWindow MainWindow { get; init; }
 
     public Plugin()
     {
-        MainWindow = new MainWindow(SendCommand, TargetNolla);
+        Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+
+        MainWindow = new MainWindow(SendCommand, TargetNolla, Configuration);
         WindowSystem.AddWindow(MainWindow);
 
         CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
@@ -35,6 +41,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
 
         PluginInterface.UiBuilder.Draw += WindowSystem.Draw;
         PluginInterface.UiBuilder.OpenMainUi += ToggleMainUi;
+        ContextMenu.OnMenuOpened += OnMenuOpened;
 
         Log.Information("Hello World plugin loaded!");
     }
@@ -43,11 +50,33 @@ public sealed unsafe class Plugin : IDalamudPlugin
     {
         PluginInterface.UiBuilder.Draw -= WindowSystem.Draw;
         PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUi;
+        ContextMenu.OnMenuOpened -= OnMenuOpened;
 
         WindowSystem.RemoveAllWindows();
         MainWindow.Dispose();
 
         CommandManager.RemoveHandler(CommandName);
+    }
+
+    private void OnMenuOpened(IMenuOpenedArgs args)
+    {
+        if (args.MenuType != ContextMenuType.Default) return;
+        if (args.Target is not MenuTargetDefault target) return;
+        if (target.TargetHomeWorld.RowId == 0) return; // not a player
+
+        args.AddMenuItem(new MenuItem
+        {
+            Name = "Add to Dote List",
+            OnClicked = _ =>
+            {
+                var player = new DotePlayer(target.TargetName, target.TargetHomeWorld.Value.Name.ToString());
+                if (!Configuration.DotePlayers.Contains(player))
+                {
+                    Configuration.DotePlayers.Add(player);
+                    Configuration.Save();
+                }
+            }
+        });
     }
 
     public void SendCommand(string command)
