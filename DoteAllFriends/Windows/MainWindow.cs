@@ -27,6 +27,14 @@ public class MainWindow : Window, IDisposable
 
     public override unsafe void Draw()
     {
+        var doteAllFriends = configuration.DoteAllFriends;
+        if (ImGui.Checkbox("Dote nearby friends in addition to Dote List"u8, ref doteAllFriends))
+        {
+            configuration.DoteAllFriends = doteAllFriends;
+            configuration.Save();
+        }
+
+        ImGui.Separator();
         ImGui.InputText("Name##newName"u8, ref newPlayerName, 64);
         ImGui.InputText("World##newWorld"u8, ref newPlayerWorld, 32);
 

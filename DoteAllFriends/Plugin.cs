@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -11,6 +12,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Info;
 using DoteAllFriends.Windows;
 
 namespace DoteAllFriends;
@@ -121,7 +123,37 @@ public sealed class Plugin : IDalamudPlugin
 
     public void StartDoteAll()
     {
-        _ = Task.Run(() => DoteAllAsync(Configuration.DotePlayers.ToList()));
+        _ = Task.Run(async () =>
+        {
+            var players = Configuration.DotePlayers.ToList();
+            if (Configuration.DoteAllFriends)
+            {
+                var extraPlayers = await Framework.RunOnFrameworkThread(GetFriendPlayersInArea);
+                var doteListNames = new HashSet<string>(players.Select(p => p.Name), StringComparer.Ordinal);
+                players.AddRange(extraPlayers.Where(p => !doteListNames.Contains(p.Name)));
+            }
+            await DoteAllAsync(players);
+        });
+    }
+
+    private unsafe List<DotePlayer> GetFriendPlayersInArea()
+    {
+        var friendList = InfoProxyFriendList.Instance();
+        if (friendList == null) return [];
+
+        var friendNames = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var entry in friendList->InfoProxyCommonList.CharDataSpan)
+        {
+            var name = entry.NameString;
+            if (!string.IsNullOrEmpty(name))
+                friendNames.Add(name);
+        }
+
+        return ObjectTable.PlayerObjects
+            .OfType<IPlayerCharacter>()
+            .Where(p => p.EntityId != ObjectTable.LocalPlayer?.EntityId && friendNames.Contains(p.Name.TextValue))
+            .Select(p => new DotePlayer(p.Name.TextValue, p.HomeWorld.Value.Name.ToString()))
+            .ToList();
     }
 
     private async Task DoteAllAsync(List<DotePlayer> players)
