@@ -77,6 +77,40 @@ Useful paths to grep:
 
 Keep these up to date with `git pull` when the game patches.
 
+## Rule: always use qmd before reading files
+
+Before reading files or exploring directories, always use qmd to search for information in local projects.
+
+Available tools:
+
+- `qmd search "query"` — fast keyword search (BM25)
+
+- `qmd query "query"` — hybrid search with reranking (best quality)
+
+- `qmd vsearch "query"` — semantic vector search
+
+- `qmd get <file>` — retrieve a specific document
+
+Use qmd search for quick lookups and qmd query for complex questions.
+
+Use Read/Glob only if qmd doesn't return enough results.
+
+## qmd search index
+
+This project is indexed in a [qmd](https://github.com/tobi/qmd) collection for local semantic search.
+
+To (re-)add the collection:
+```bash
+qmd collection add /home/sidney/code/dote-all-friends --name dote-all-friends --mask "**/*.{md,cs,csproj,json}"
+```
+
+To generate/refresh embeddings after adding or updating files:
+```bash
+qmd embed
+```
+
+Note: `--chunk-strategy auto` only benefits TS/JS/Python/Go/Rust — no gain for C#.
+
 ## Loading in-game
 
 1. In-game, open `/xlsettings` → Experimental → add the path to `DoteAllFriends/bin/Debug/` under Dev Plugin Locations.
