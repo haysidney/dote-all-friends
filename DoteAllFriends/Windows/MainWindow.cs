@@ -35,12 +35,23 @@ public class MainWindow : Window, IDisposable
         }
 
         ImGui.Separator();
-        ImGui.InputText("Name##newName"u8, ref newPlayerName, 64);
-        ImGui.InputText("World##newWorld"u8, ref newPlayerWorld, 32);
+
+        const float labelWidth = 100f;
+        const float inputWidth = 200f;
+
+        ImGui.Text("Player Name");
+        ImGui.SameLine(labelWidth);
+        ImGui.SetNextItemWidth(inputWidth);
+        ImGui.InputText("##newName"u8, ref newPlayerName, 64);
+
+        ImGui.Text("Homeworld");
+        ImGui.SameLine(labelWidth);
+        ImGui.SetNextItemWidth(inputWidth);
+        ImGui.InputText("##newWorld"u8, ref newPlayerWorld, 32);
 
         var canAdd = newPlayerName.Length > 0 && newPlayerWorld.Length > 0;
         if (!canAdd) ImGui.BeginDisabled();
-        if (ImGui.Button("Add"))
+        if (ImGui.Button("Add to Dote List"))
         {
             var player = new DotePlayer(newPlayerName, newPlayerWorld);
             if (!configuration.DotePlayers.Contains(player))
