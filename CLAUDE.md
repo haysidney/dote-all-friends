@@ -54,14 +54,14 @@ To avoid web fetches, both upstream repos are cloned locally. Use Grep/Read dire
 
 | Repo | Path |
 |---|---|
-| Dalamud | `~/.local/share/dalamud-src` |
-| FFXIVClientStructs | `~/.local/share/ffxivclientstructs-src` |
+| Dalamud | `references/dalamud-src` |
+| FFXIVClientStructs | `references/ffxivclientstructs-src` |
 
 Useful paths to grep:
-- Dalamud service interfaces: `~/.local/share/dalamud-src/Dalamud/Plugin/Services/`
-- Dalamud context menu types: `~/.local/share/dalamud-src/Dalamud/Game/Gui/ContextMenu/`
-- Game object types: `~/.local/share/dalamud-src/Dalamud/Game/ClientState/Objects/`
-- FFXIVClientStructs game structs: `~/.local/share/ffxivclientstructs-src/FFXIVClientStructs/FFXIV/`
+- Dalamud service interfaces: `references/dalamud-src/Dalamud/Plugin/Services/`
+- Dalamud context menu types: `references/dalamud-src/Dalamud/Game/Gui/ContextMenu/`
+- Game object types: `references/dalamud-src/Dalamud/Game/ClientState/Objects/`
+- FFXIVClientStructs game structs: `references/ffxivclientstructs-src/FFXIVClientStructs/FFXIV/`
 
 Keep these up to date with `git pull` when the game patches.
 
