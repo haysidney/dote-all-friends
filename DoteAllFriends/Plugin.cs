@@ -25,6 +25,7 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static IFramework Framework { get; private set; } = null!;
 
     private const string CommandName = "/doteall";
+    private const string ConfigCommandName = "/doteallconfig";
 
     public Configuration Configuration { get; init; }
 
@@ -35,12 +36,16 @@ public sealed class Plugin : IDalamudPlugin
     {
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
-        MainWindow = new MainWindow(StartDoteAll, TargetNolla, Configuration);
+        MainWindow = new MainWindow(Configuration);
         WindowSystem.AddWindow(MainWindow);
 
-        CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
+        CommandManager.AddHandler(CommandName, new CommandInfo(OnDoteAllCommand)
         {
-            HelpMessage = "Opens the Dote All Friends window."
+            HelpMessage = "Dotes everyone in the Dote List."
+        });
+        CommandManager.AddHandler(ConfigCommandName, new CommandInfo(OnConfigCommand)
+        {
+            HelpMessage = "Opens the Dote List config window."
         });
 
         PluginInterface.UiBuilder.Draw += WindowSystem.Draw;
@@ -60,6 +65,7 @@ public sealed class Plugin : IDalamudPlugin
         MainWindow.Dispose();
 
         CommandManager.RemoveHandler(CommandName);
+        CommandManager.RemoveHandler(ConfigCommandName);
     }
 
     private void OnMenuOpened(IMenuOpenedArgs args)
@@ -91,20 +97,6 @@ public sealed class Plugin : IDalamudPlugin
         var utf8Command = Utf8String.FromString(command);
         uiModule->ProcessChatBoxEntry(utf8Command);
         utf8Command->Dtor();
-    }
-
-    public void TargetNolla()
-    {
-        foreach (var obj in ObjectTable.PlayerObjects)
-        {
-            if (obj is IPlayerCharacter player &&
-                player.Name.TextValue == "Nolla Nakki" &&
-                player.HomeWorld.Value.Name.ToString() == "Faerie")
-            {
-                TargetManager.Target = player;
-                return;
-            }
-        }
     }
 
     private bool TargetPlayer(DotePlayer dotePlayer)
@@ -139,6 +131,7 @@ public sealed class Plugin : IDalamudPlugin
         }
     }
 
-    private void OnCommand(string command, string args) => MainWindow.Toggle();
+    private void OnDoteAllCommand(string command, string args) => StartDoteAll();
+    private void OnConfigCommand(string command, string args) => MainWindow.Toggle();
     public void ToggleMainUi() => MainWindow.Toggle();
 }

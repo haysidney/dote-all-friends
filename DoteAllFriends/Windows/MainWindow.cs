@@ -7,15 +7,11 @@ namespace DoteAllFriends.Windows;
 
 public class MainWindow : Window, IDisposable
 {
-    private readonly Action startDoteAll;
-    private readonly Action targetNolla;
     private readonly Configuration configuration;
 
-    public MainWindow(Action startDoteAll, Action targetNolla, Configuration configuration)
-        : base("Dote All Friends##DoteAllFriendsMain")
+    public MainWindow(Configuration configuration)
+        : base("Dote All Friends Config##DoteAllFriendsMain")
     {
-        this.startDoteAll = startDoteAll;
-        this.targetNolla = targetNolla;
         this.configuration = configuration;
 
         SizeConstraints = new WindowSizeConstraints
@@ -29,15 +25,6 @@ public class MainWindow : Window, IDisposable
 
     public override void Draw()
     {
-        ImGui.Text("Dote All Friends");
-
-        if (ImGui.Button("Dote"))
-            startDoteAll();
-
-        if (ImGui.Button("Target Nolla"))
-            targetNolla();
-
-        ImGui.Separator();
         ImGui.Text("Dote List:");
 
         for (var i = configuration.DotePlayers.Count - 1; i >= 0; i--)
