@@ -72,19 +72,23 @@ public sealed class Plugin : IDalamudPlugin
     {
         if (args.MenuType != ContextMenuType.Default) return;
         if (args.Target is not MenuTargetDefault target) return;
-        if (target.TargetHomeWorld.RowId == 0) return; // not a player
+
+        DotePlayer? player = null;
+
+        if (args.AddonName == "Social" && target.TargetCharacter is { } character)
+            player = new DotePlayer(character.Name, character.HomeWorld.Value.Name.ToString());
+        else if (target.TargetHomeWorld.RowId != 0)
+            player = new DotePlayer(target.TargetName, target.TargetHomeWorld.Value.Name.ToString());
+
+        if (player == null || Configuration.DotePlayers.Contains(player)) return;
 
         args.AddMenuItem(new MenuItem
         {
             Name = "Add to Dote List",
             OnClicked = _ =>
             {
-                var player = new DotePlayer(target.TargetName, target.TargetHomeWorld.Value.Name.ToString());
-                if (!Configuration.DotePlayers.Contains(player))
-                {
-                    Configuration.DotePlayers.Add(player);
-                    Configuration.Save();
-                }
+                Configuration.DotePlayers.Add(player);
+                Configuration.Save();
             }
         });
     }
