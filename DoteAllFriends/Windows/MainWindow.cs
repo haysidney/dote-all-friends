@@ -3,7 +3,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
 
-namespace HelloWorld.Windows;
+namespace DoteAllFriends.Windows;
 
 public class MainWindow : Window, IDisposable
 {
@@ -12,7 +12,7 @@ public class MainWindow : Window, IDisposable
     private readonly Configuration configuration;
 
     public MainWindow(Action<string> sendCommand, Action targetNolla, Configuration configuration)
-        : base("Hello World##HelloWorldMain")
+        : base("Dote All Friends##DoteAllFriendsMain")
     {
         this.sendCommand = sendCommand;
         this.targetNolla = targetNolla;
@@ -29,7 +29,7 @@ public class MainWindow : Window, IDisposable
 
     public override void Draw()
     {
-        ImGui.Text("Hello, World!");
+        ImGui.Text("Dote All Friends");
 
         if (ImGui.Button("Dote"))
             sendCommand("/dote");

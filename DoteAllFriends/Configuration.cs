@@ -2,7 +2,7 @@ using Dalamud.Configuration;
 using System;
 using System.Collections.Generic;
 
-namespace HelloWorld;
+namespace DoteAllFriends;
 
 [Serializable]
 public class Configuration : IPluginConfiguration

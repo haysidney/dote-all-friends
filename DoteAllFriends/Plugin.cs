@@ -7,9 +7,9 @@ using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Client.UI;
-using HelloWorld.Windows;
+using DoteAllFriends.Windows;
 
-namespace HelloWorld;
+namespace DoteAllFriends;
 
 public sealed unsafe class Plugin : IDalamudPlugin
 {
@@ -20,11 +20,11 @@ public sealed unsafe class Plugin : IDalamudPlugin
     [PluginService] internal static ITargetManager TargetManager { get; private set; } = null!;
     [PluginService] internal static IContextMenu ContextMenu { get; private set; } = null!;
 
-    private const string CommandName = "/helloworld";
+    private const string CommandName = "/doteall";
 
     public Configuration Configuration { get; init; }
 
-    public readonly WindowSystem WindowSystem = new("HelloWorld");
+    public readonly WindowSystem WindowSystem = new("DoteAllFriends");
     private MainWindow MainWindow { get; init; }
 
     public Plugin()
@@ -36,14 +36,14 @@ public sealed unsafe class Plugin : IDalamudPlugin
 
         CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "Opens the Hello World window."
+            HelpMessage = "Opens the Dote All Friends window."
         });
 
         PluginInterface.UiBuilder.Draw += WindowSystem.Draw;
         PluginInterface.UiBuilder.OpenMainUi += ToggleMainUi;
         ContextMenu.OnMenuOpened += OnMenuOpened;
 
-        Log.Information("Hello World plugin loaded!");
+        Log.Information("Dote All Friends plugin loaded!");
     }
 
     public void Dispose()

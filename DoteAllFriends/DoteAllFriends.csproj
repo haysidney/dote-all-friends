@@ -4,9 +4,9 @@
     <Version>1.0.0.0</Version>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <IsPackable>false</IsPackable>
-    <Name>HelloWorld</Name>
+    <Name>Dote All Friends</Name>
     <Author>HaySidney</Author>
-    <Punchline>A simple Hello World plugin.</Punchline>
-    <Description>Displays a Hello World window. Type /helloworld to open it.</Description>
+    <Punchline>Dote on all your friends.</Punchline>
+    <Description>Manages a list of friends to dote on. Type /doteall to open.</Description>
   </PropertyGroup>
 </Project>
