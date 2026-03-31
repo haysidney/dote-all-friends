@@ -27,14 +27,49 @@ public class MainWindow : Window, IDisposable
     {
         ImGui.Text("Dote List:");
 
-        for (var i = configuration.DotePlayers.Count - 1; i >= 0; i--)
+        var buttonSize = new Vector2(ImGui.GetFrameHeight(), ImGui.GetFrameHeight());
+
+        for (var i = 0; i < configuration.DotePlayers.Count; i++)
         {
             var player = configuration.DotePlayers[i];
-            if (ImGui.Button($"X##{i}"))
+
+            if (ImGui.Button($"X##{i}", buttonSize))
             {
                 configuration.DotePlayers.RemoveAt(i);
                 configuration.Save();
+                break;
             }
+
+            ImGui.SameLine();
+
+            if (i > 0)
+            {
+                if (ImGui.Button($"^##{i}", buttonSize))
+                {
+                    (configuration.DotePlayers[i - 1], configuration.DotePlayers[i]) =
+                        (configuration.DotePlayers[i], configuration.DotePlayers[i - 1]);
+                    configuration.Save();
+                    break;
+                }
+            }
+            else
+                ImGui.Dummy(buttonSize);
+
+            ImGui.SameLine();
+
+            if (i < configuration.DotePlayers.Count - 1)
+            {
+                if (ImGui.Button($"v##{i}", buttonSize))
+                {
+                    (configuration.DotePlayers[i + 1], configuration.DotePlayers[i]) =
+                        (configuration.DotePlayers[i], configuration.DotePlayers[i + 1]);
+                    configuration.Save();
+                    break;
+                }
+            }
+            else
+                ImGui.Dummy(buttonSize);
+
             ImGui.SameLine();
             ImGui.Text($"{player.Name} ({player.World})");
         }
