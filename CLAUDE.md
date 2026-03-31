@@ -60,6 +60,23 @@ All services live in `Dalamud.Plugin.Services` and are injected via `[PluginServ
 
 Full reference: https://dalamud.dev/api/
 
+## Local reference repos
+
+To avoid web fetches, both upstream repos are cloned locally. Use Grep/Read directly against these instead of fetching URLs.
+
+| Repo | Path |
+|---|---|
+| Dalamud | `~/.local/share/dalamud-src` |
+| FFXIVClientStructs | `~/.local/share/ffxivclientstructs-src` |
+
+Useful paths to grep:
+- Dalamud service interfaces: `~/.local/share/dalamud-src/Dalamud/Plugin/Services/`
+- Dalamud context menu types: `~/.local/share/dalamud-src/Dalamud/Game/Gui/ContextMenu/`
+- Game object types: `~/.local/share/dalamud-src/Dalamud/Game/ClientState/Objects/`
+- FFXIVClientStructs game structs: `~/.local/share/ffxivclientstructs-src/FFXIVClientStructs/FFXIV/`
+
+Keep these up to date with `git pull` when the game patches.
+
 ## Loading in-game
 
 1. In-game, open `/xlsettings` → Experimental → add the path to `HelloWorld/bin/Debug/` under Dev Plugin Locations.
