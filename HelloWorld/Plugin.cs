@@ -1,4 +1,5 @@
 using Dalamud.Game.Command;
+using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.IoC;
 using Dalamud.Plugin;
 using Dalamud.Interface.Windowing;
@@ -14,6 +15,8 @@ public sealed unsafe class Plugin : IDalamudPlugin
     [PluginService] internal static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
     [PluginService] internal static ICommandManager CommandManager { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
+    [PluginService] internal static IObjectTable ObjectTable { get; private set; } = null!;
+    [PluginService] internal static ITargetManager TargetManager { get; private set; } = null!;
 
     private const string CommandName = "/helloworld";
 
@@ -22,7 +25,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
 
     public Plugin()
     {
-        MainWindow = new MainWindow(SendCommand);
+        MainWindow = new MainWindow(SendCommand, TargetNolla);
         WindowSystem.AddWindow(MainWindow);
 
         CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
@@ -55,6 +58,20 @@ public sealed unsafe class Plugin : IDalamudPlugin
         var utf8Command = Utf8String.FromString(command);
         uiModule->ProcessChatBoxEntry(utf8Command);
         utf8Command->Dtor();
+    }
+
+    public void TargetNolla()
+    {
+        foreach (var obj in ObjectTable.PlayerObjects)
+        {
+            if (obj is IPlayerCharacter player &&
+                player.Name.TextValue == "Nolla Nakki" &&
+                player.HomeWorld.Value.Name.ToString() == "Faerie")
+            {
+                TargetManager.Target = player;
+                return;
+            }
+        }
     }
 
     private void OnCommand(string command, string args) => MainWindow.Toggle();

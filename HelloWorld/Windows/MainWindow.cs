@@ -8,10 +8,12 @@ namespace HelloWorld.Windows;
 public class MainWindow : Window, IDisposable
 {
     private readonly Action<string> sendCommand;
+    private readonly Action targetNolla;
 
-    public MainWindow(Action<string> sendCommand) : base("Hello World##HelloWorldMain")
+    public MainWindow(Action<string> sendCommand, Action targetNolla) : base("Hello World##HelloWorldMain")
     {
         this.sendCommand = sendCommand;
+        this.targetNolla = targetNolla;
 
         SizeConstraints = new WindowSizeConstraints
         {
@@ -29,6 +31,11 @@ public class MainWindow : Window, IDisposable
         if (ImGui.Button("Dote"))
         {
             sendCommand("/dote");
+        }
+
+        if (ImGui.Button("Target Nolla"))
+        {
+            targetNolla();
         }
     }
 }
