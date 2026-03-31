@@ -4,18 +4,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build
 
-Requires .NET 10 SDK. Install on Linux via the Microsoft install script:
-
-```bash
-curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 10.0
-```
-
-Add to shell profile:
-```bash
-export DOTNET_ROOT="$HOME/.dotnet"
-export PATH="$PATH:$HOME/.dotnet:$HOME/.dotnet/tools"
-```
-
 Build commands:
 ```bash
 dotnet build DoteAllFriends/DoteAllFriends.csproj -c Debug
@@ -95,24 +83,8 @@ Use qmd search for quick lookups and qmd query for complex questions.
 
 Use Read/Glob only if qmd doesn't return enough results.
 
-## qmd search index
-
-This project is indexed in a [qmd](https://github.com/tobi/qmd) collection for local semantic search.
-
-To (re-)add the collection:
+## After making code changes, update the index and regenerate embeddings:
 ```bash
-qmd collection add /home/sidney/code/dote-all-friends --name dote-all-friends --mask "**/*.{md,cs,csproj,json}"
-```
-
-To generate/refresh embeddings after adding or updating files:
-```bash
+qmd update
 qmd embed
 ```
-
-Note: `--chunk-strategy auto` only benefits TS/JS/Python/Go/Rust — no gain for C#.
-
-## Loading in-game
-
-1. In-game, open `/xlsettings` → Experimental → add the path to `DoteAllFriends/bin/Debug/` under Dev Plugin Locations.
-2. Open `/xlplugins` → Dev Tools tab → load the plugin.
-3. Use `/helloworld` in chat to toggle the window.
