@@ -7,8 +7,12 @@ namespace HelloWorld.Windows;
 
 public class MainWindow : Window, IDisposable
 {
-    public MainWindow() : base("Hello World##HelloWorldMain")
+    private readonly Action<string> sendCommand;
+
+    public MainWindow(Action<string> sendCommand) : base("Hello World##HelloWorldMain")
     {
+        this.sendCommand = sendCommand;
+
         SizeConstraints = new WindowSizeConstraints
         {
             MinimumSize = new Vector2(200, 100),
@@ -21,5 +25,10 @@ public class MainWindow : Window, IDisposable
     public override void Draw()
     {
         ImGui.Text("Hello, World!");
+
+        if (ImGui.Button("Dote"))
+        {
+            sendCommand("/dote");
+        }
     }
 }

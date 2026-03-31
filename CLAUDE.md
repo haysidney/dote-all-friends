@@ -4,15 +4,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build
 
-Requires .NET 10 SDK.
+Requires .NET 10 SDK. Install on Linux via the Microsoft install script:
 
+```bash
+curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 10.0
+```
+
+Add to shell profile:
+```bash
+export DOTNET_ROOT="$HOME/.dotnet"
+export PATH="$PATH:$HOME/.dotnet:$HOME/.dotnet/tools"
+```
+
+Build commands:
 ```bash
 dotnet build HelloWorld/HelloWorld.csproj -c Debug
 dotnet build HelloWorld/HelloWorld.csproj -c Release
 ```
 
 Debug output lands in `HelloWorld/bin/Debug/`. Release output lands in `HelloWorld/bin/Release/` and produces a zip (via DalamudPackager).
-
 ## Architecture
 
 This is a [Dalamud](https://dalamud.dev/) plugin for Final Fantasy XIV Online. Dalamud injects into the game process and hosts plugins via its own runtime.
@@ -24,6 +34,31 @@ This is a [Dalamud](https://dalamud.dev/) plugin for Final Fantasy XIV Online. D
 **Manifest:** Plugin metadata (`Name`, `Author`, `Punchline`, `Description`, `DalamudApiLevel`, etc.) is declared as MSBuild properties in the `.csproj`. DalamudPackager reads these at build time and emits a `HelloWorld.json` manifest alongside the DLL.
 
 **API level:** Currently targeting Dalamud API level 14 (`Dalamud.NET.Sdk/14.0.2`).
+
+## Dalamud services (API level 14)
+
+All services live in `Dalamud.Plugin.Services` and are injected via `[PluginService]` on static properties in the plugin class, then passed explicitly to windows/components that need them.
+
+| Service | Purpose |
+|---|---|
+| `IDalamudPluginInterface` | Core plugin interface — config, asset paths, UiBuilder |
+| `ICommandManager` | Register slash commands; `ProcessCommand("/foo")` executes game commands |
+| `IPluginLog` | Plugin logging (view with `/xllog` in-game) |
+| `IClientState` | Territory, login state |
+| `IPlayerState` | Local player info (job, level, world) — preferred over `IClientState.LocalPlayer` in API 14 |
+| `ICondition` | Check player conditions (in combat, mounted, casting, etc.) |
+| `IObjectTable` | All spawned game objects in the scene |
+| `ITargetManager` | Get/set player targets |
+| `IDataManager` | Lumina game data (Excel sheets, etc.) |
+| `IChatGui` | Send/receive chat messages |
+| `ITextureProvider` | Load textures for ImGui rendering |
+| `IGameGui` | In-game UI element interaction |
+| `IToastGui` | Native toast notifications |
+| `INotificationManager` | ImGui-based notifications |
+| `IFramework` | Game framework tick/update access |
+| `IGameInteropProvider` | Hook native game functions |
+
+Full reference: https://dalamud.dev/api/
 
 ## Loading in-game
 

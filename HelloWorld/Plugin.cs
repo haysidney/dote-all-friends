@@ -3,11 +3,13 @@ using Dalamud.IoC;
 using Dalamud.Plugin;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Client.System.String;
+using FFXIVClientStructs.FFXIV.Client.UI;
 using HelloWorld.Windows;
 
 namespace HelloWorld;
 
-public sealed class Plugin : IDalamudPlugin
+public sealed unsafe class Plugin : IDalamudPlugin
 {
     [PluginService] internal static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
     [PluginService] internal static ICommandManager CommandManager { get; private set; } = null!;
@@ -20,7 +22,7 @@ public sealed class Plugin : IDalamudPlugin
 
     public Plugin()
     {
-        MainWindow = new MainWindow();
+        MainWindow = new MainWindow(SendCommand);
         WindowSystem.AddWindow(MainWindow);
 
         CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
@@ -45,10 +47,16 @@ public sealed class Plugin : IDalamudPlugin
         CommandManager.RemoveHandler(CommandName);
     }
 
-    private void OnCommand(string command, string args)
+    public void SendCommand(string command)
     {
-        MainWindow.Toggle();
+        var uiModule = UIModule.Instance();
+        if (uiModule == null) return;
+
+        var utf8Command = Utf8String.FromString(command);
+        uiModule->ProcessChatBoxEntry(utf8Command);
+        utf8Command->Dtor();
     }
 
+    private void OnCommand(string command, string args) => MainWindow.Toggle();
     public void ToggleMainUi() => MainWindow.Toggle();
 }
